@@ -1,4 +1,4 @@
-import { createApp } from './app.js'
+import { createApp } from './httpApp.js'
 import { storeConfig } from './config/storeConfig.js'
 import { database } from './db/database.js'
 import { dbBootstrap } from './db/bootstrap.js'

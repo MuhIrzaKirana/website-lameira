@@ -17,7 +17,7 @@ const gearDir = path.join(media.uploadRootDir, media.gearSubDir)
  */
 export const mediaApi = new class MediaApi {
   async ensureStorage() {
-    if (this.usesBlobStorage()) return
+    if (process.env.VERCEL || this.usesBlobStorage()) return
     await fs.mkdir(gearDir, { recursive: true })
   }
 

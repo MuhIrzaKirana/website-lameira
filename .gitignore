@@ -1,0 +1,8 @@
+node_modules/
+dist/
+server/.data/
+server/uploads/gear/*
+!server/uploads/gear/.gitkeep
+!server/uploads/gear/catalog-*.jpg
+.env
+*.log

@@ -31,7 +31,7 @@ const NEXT_ACTIONS: Record<RentalStatus, { status: RentalStatus; label: string; 
 }
 
 const LATE_FEE_PER_DAY = 10_000
-const LATE_RETURN_TOLERANCE_HOURS = 12
+const OPERATING_CLOSE_HOUR = 20
 
 export function AdminRentalsTab() {
   const [rentals, setRentals] = useState<Rental[]>([])
@@ -136,7 +136,9 @@ export function AdminRentalsTab() {
         guaranteeType: r.guaranteeType ?? 'E-KTP',
         guaranteeNumber: r.guaranteeNumber ?? '',
         paymentMethod: r.paymentMethod ?? null,
+        actualPickupAt: r.actualPickupAt ? toDateTimeLocalInput(r.actualPickupAt) : '',
         actualReturnAt: r.actualReturnAt ? toDateTimeLocalInput(r.actualReturnAt) : '',
+        agreedAmount: String(r.agreedAmount ?? r.totalAmount),
         penaltyFee: r.penaltyFee,
         adminNotes: r.adminNotes ?? '',
         conditions: Object.fromEntries(
@@ -256,7 +258,9 @@ export function AdminRentalsTab() {
         guaranteeType: draft.guaranteeNumber.trim() ? draft.guaranteeType : rental.guaranteeType,
         guaranteeNumber: draft.guaranteeNumber.trim() || null,
         paymentMethod: draft.paymentMethod,
+        actualPickupAt: draft.actualPickupAt ? new Date(draft.actualPickupAt).toISOString() : null,
         actualReturnAt: draft.actualReturnAt ? new Date(draft.actualReturnAt).toISOString() : null,
+        agreedAmount: Math.max(0, Number(draft.agreedAmount) || 0),
         penaltyFee: Number(draft.penaltyFee) || 0,
         adminNotes: draft.adminNotes.trim() || null,
         itemConditions: Object.entries(draft.conditions).map(([itemId, c]) => ({
@@ -390,7 +394,12 @@ export function AdminRentalsTab() {
 
                   <div className="flex items-center gap-3">
                     <div className="text-right">
-                      <span className="font-mono font-bold text-sm text-ink block">{formatRupiah(r.totalAmount)}</span>
+                      <span className="font-mono font-bold text-sm text-ink block">{formatRupiah(r.agreedAmount)}</span>
+                      {r.agreedAmount !== r.totalAmount && (
+                        <span className="font-mono text-[10px] text-ink-muted block">
+                          Katalog {formatRupiah(r.totalAmount)}
+                        </span>
+                      )}
                       {r.penaltyFee > 0 && (
                         <span className="font-mono text-[11px] text-red-700">
                           +Denda/kondisi {formatRupiah(r.penaltyFee)}
@@ -522,6 +531,59 @@ export function AdminRentalsTab() {
                       </div>
                     )}
 
+                    {/* Actual pickup & agreed final price */}
+                    <div className="bg-surface p-3.5 rounded-md border border-border-line space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-border-line">
+                        <div>
+                          <h3 className="font-bold text-xs sm:text-sm text-ink">Pengambilan & Harga Kesepakatan</h3>
+                          <p className="text-[11px] text-ink-muted mt-0.5">
+                            Jadwal booking tetap dipakai untuk durasi dan stok. Waktu aktual hanya untuk catatan operasional.
+                          </p>
+                        </div>
+                        <span className="font-mono text-[11px] px-2 py-0.5 rounded bg-stone-bg text-ink-muted font-semibold">
+                          Jadwal: {formatDateTimeWib(r.pickupAt)}
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+                        <label className="md:col-span-4 block">
+                          <span className="text-xs font-semibold text-ink-muted block mb-1">Waktu Pengambilan Aktual</span>
+                          <input
+                            type="datetime-local"
+                            value={draft.actualPickupAt}
+                            onChange={(e) => updateDraft(r.id, { actualPickupAt: e.target.value })}
+                            className="w-full px-2.5 py-2 rounded border border-border-line bg-stone-bg font-mono text-xs"
+                          />
+                        </label>
+                        <button
+                          type="button"
+                          onClick={() => updateDraft(r.id, { actualPickupAt: toDateTimeLocalInput(new Date().toISOString()) })}
+                          className="md:col-span-2 py-2 px-3 rounded-md border border-border-line bg-stone-bg hover:border-pine text-ink text-xs font-bold"
+                        >
+                          Gunakan Sekarang
+                        </button>
+                        <label className="md:col-span-3 block">
+                          <span className="text-xs font-semibold text-ink-muted block mb-1">Harga Katalog / Booking (Rp)</span>
+                          <input
+                            type="text"
+                            value={formatRupiah(r.totalAmount)}
+                            readOnly
+                            className="w-full px-2.5 py-2 rounded border border-border-line bg-stone-bg font-mono text-xs text-ink-muted"
+                          />
+                        </label>
+                        <label className="md:col-span-3 block">
+                          <span className="text-xs font-semibold text-ink-muted block mb-1">Harga Kesepakatan / Final (Rp)</span>
+                          <input
+                            type="number"
+                            min="0"
+                            value={draft.agreedAmount}
+                            onChange={(e) => updateDraft(r.id, { agreedAmount: e.target.value })}
+                            className="w-full px-2.5 py-2 rounded border border-pine bg-stone-bg font-mono text-xs font-bold text-pine"
+                          />
+                        </label>
+                      </div>
+                    </div>
+
                     {/* Late Return, Damage & Loss Calculator */}
                     <div className="bg-surface p-3.5 rounded-md border border-border-line space-y-3">
                       <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-border-line">
@@ -531,7 +593,7 @@ export function AdminRentalsTab() {
                             Kalkulator Keterlambatan & Kondisi Alat
                           </h3>
                           <span className="font-mono text-[11px] px-2 py-0.5 rounded bg-stone-bg text-ink-muted font-semibold">
-                            Toleransi 12 jam • Rp10.000 / hari
+                            Toleransi 1 hari operasional • Rp10.000 / hari
                           </span>
                         </div>
                         <span className="font-mono text-xs text-pine font-semibold">Denda dihitung otomatis</span>
@@ -583,7 +645,7 @@ export function AdminRentalsTab() {
 
                       <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
                         <p className="md:col-span-8 text-[11px] text-ink-muted">
-                          Toleransi keterlambatan maksimal 12 jam. Setelah toleransi, denda Rp10.000 untuk setiap hari keterlambatan. Kerusakan ringan dikenakan biaya perbaikan; hilang atau rusak berat mengganti sesuai nilai barang.
+                          Toleransi diberikan selama satu hari operasional berikutnya, pukul 09.00–20.00 WIB. Setelah pukul 20.00 pada hari toleransi, denda Rp10.000 untuk setiap hari keterlambatan. Kerusakan ringan dikenakan biaya perbaikan; hilang atau rusak berat mengganti sesuai nilai barang.
                         </p>
 
                         <div className="md:col-span-4">
@@ -955,10 +1017,10 @@ export function AdminRentalsTab() {
 function computePenalty(rental: Rental, draft: OrderDraft): PenaltyCalculation {
   const scheduledReturn = Date.parse(rental.returnAt)
   const actualReturn = Date.parse(draft.actualReturnAt)
-  const toleranceMs = LATE_RETURN_TOLERANCE_HOURS * 3_600_000
+  const toleranceDeadline = Number.isNaN(scheduledReturn) ? NaN : nextOperatingDayEnd(new Date(scheduledReturn)).getTime()
   const lateDays = Number.isNaN(scheduledReturn) || Number.isNaN(actualReturn)
     ? 0
-    : Math.max(0, Math.ceil((actualReturn - scheduledReturn - toleranceMs) / (24 * 3_600_000)))
+    : Math.max(0, Math.ceil((actualReturn - toleranceDeadline) / (24 * 3_600_000)))
   const lateFee = lateDays * LATE_FEE_PER_DAY
   const damageTotal = Object.values(draft.conditions).reduce((sum, c) => sum + (Number(c.damageFee) || 0), 0)
   return {
@@ -967,6 +1029,17 @@ function computePenalty(rental: Rental, draft: OrderDraft): PenaltyCalculation {
     damageTotal,
     totalPenalty: lateFee + damageTotal,
   }
+}
+
+function nextOperatingDayEnd(date: Date) {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Jakarta',
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
+  }).formatToParts(date)
+  const getPart = (type: string) => Number(parts.find((part) => part.type === type)?.value)
+  return new Date(Date.UTC(getPart('year'), getPart('month') - 1, getPart('day') + 1, OPERATING_CLOSE_HOUR - 7))
 }
 
 function badgeClass(status: RentalStatus) {
@@ -994,7 +1067,9 @@ interface OrderDraft {
   guaranteeType: GuaranteeType
   guaranteeNumber: string
   paymentMethod: PaymentMethod | null
+  actualPickupAt: string
   actualReturnAt: string
+  agreedAmount: string
   penaltyFee: number
   adminNotes: string
   conditions: Record<string, { checkoutCondition: string; returnCondition: string; damageFee: number }>

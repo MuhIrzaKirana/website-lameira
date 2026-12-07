@@ -197,16 +197,20 @@ export const rentalApi = new class RentalApi {
 
       await tx.query(
         `UPDATE rentals SET status = $1, guarantee_type = $2, guarantee_number = $3, payment_method = $4,
-           actual_return_at = COALESCE($5::timestamptz, actual_return_at),
-           penalty_fee = COALESCE($6, penalty_fee),
-           admin_notes = CASE WHEN $7::boolean THEN $8 ELSE admin_notes END, updated_at = NOW()
-         WHERE id = $9::uuid`,
+           actual_pickup_at = COALESCE($5::timestamptz, actual_pickup_at),
+           actual_return_at = COALESCE($6::timestamptz, actual_return_at),
+           agreed_amount = COALESCE($7, agreed_amount, total_amount),
+           penalty_fee = COALESCE($8, penalty_fee),
+           admin_notes = CASE WHEN $9::boolean THEN $10 ELSE admin_notes END, updated_at = NOW()
+         WHERE id = $11::uuid`,
         [
           nextStatus,
           guaranteeType,
           guaranteeNumber,
           paymentMethod,
+          update.actualPickupAt ?? null,
           update.actualReturnAt ?? null,
+          update.agreedAmount ?? null,
           update.penaltyFee ?? null,
           update.adminNotes !== undefined,
           update.adminNotes ?? null,
@@ -314,7 +318,11 @@ export const rentalApi = new class RentalApi {
       }
 
       await tx.query(
-        `UPDATE rentals SET total_amount = total_amount + $1, updated_at = NOW() WHERE id = $2::uuid`,
+        `UPDATE rentals SET
+           agreed_amount = CASE WHEN agreed_amount IS NULL OR agreed_amount = total_amount THEN total_amount + $1 ELSE agreed_amount END,
+           total_amount = total_amount + $1,
+           updated_at = NOW()
+         WHERE id = $2::uuid`,
         [additionalTotal, rental.id],
       )
     })
@@ -407,7 +415,11 @@ export const rentalApi = new class RentalApi {
       }
 
       await tx.query(
-        `UPDATE rentals SET total_amount = $1, updated_at = NOW() WHERE id = $2::uuid`,
+        `UPDATE rentals SET
+           agreed_amount = CASE WHEN agreed_amount IS NULL OR agreed_amount = total_amount THEN $1 ELSE agreed_amount END,
+           total_amount = $1,
+           updated_at = NOW()
+         WHERE id = $2::uuid`,
         [nextTotal, rental.id],
       )
     })
@@ -503,8 +515,8 @@ export const rentalApi = new class RentalApi {
 
     const rentalRows = await tx.query<{ id: string }>(
       `INSERT INTO rentals (booking_code, user_id, customer_name, customer_whatsapp, pickup_at, return_at,
-         duration_days, total_amount, customer_notes)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING id`,
+         duration_days, total_amount, agreed_amount, customer_notes)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $8, $9) RETURNING id`,
       [
         bookingCode,
         userId,
@@ -618,9 +630,11 @@ export const rentalApi = new class RentalApi {
       customerWhatsapp: row.customer_whatsapp,
       pickupAt: toIso(row.pickup_at),
       returnAt: toIso(row.return_at),
+      actualPickupAt: row.actual_pickup_at ? toIso(row.actual_pickup_at) : null,
       actualReturnAt: row.actual_return_at ? toIso(row.actual_return_at) : null,
       durationDays: row.duration_days,
       totalAmount: Number(row.total_amount),
+      agreedAmount: Number(row.agreed_amount ?? row.total_amount),
       penaltyFee: Number(row.penalty_fee),
       paymentMethod: row.payment_method,
       guaranteeType: row.guarantee_type,
@@ -682,11 +696,17 @@ const statusSchema = z.object({
     .max(50)
     .nullish()
     .transform((v) => (v === undefined ? undefined : v || null)),
+  actualPickupAt: z
+    .string()
+    .refine((v) => !Number.isNaN(Date.parse(v)), 'waktu pengambilan aktual tidak valid')
+    .nullish()
+    .transform((v) => (v === undefined ? undefined : v || null)),
   actualReturnAt: z
     .string()
     .refine((v) => !Number.isNaN(Date.parse(v)), 'waktu pengembalian aktual tidak valid')
     .nullish()
     .transform((v) => (v === undefined ? undefined : v || null)),
+  agreedAmount: z.coerce.number().min(0).optional(),
   penaltyFee: z.coerce.number().min(0).optional(),
   paymentMethod: z.enum(['tunai', 'qris', 'transfer']).nullish(),
   adminNotes: z.string().trim().max(2000).nullish(),
@@ -709,9 +729,11 @@ interface RentalRow {
   customer_whatsapp: string
   pickup_at: Date
   return_at: Date
+  actual_pickup_at: Date | null
   actual_return_at: Date | null
   duration_days: number
   total_amount: number
+  agreed_amount: number | null
   penalty_fee: number
   payment_method: PaymentMethod | null
   guarantee_type: Rental['guaranteeType']

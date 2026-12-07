@@ -99,9 +99,9 @@ export const seedFaqs = [
   },
   {
     questionId: 'Bagaimana aturan denda keterlambatan & kerusakan?',
-    answerId: 'Tersedia toleransi keterlambatan maksimal 12 jam. Setelah toleransi, denda keterlambatan adalah Rp10.000 per hari. Kerusakan ringan dikenakan biaya perbaikan; alat hilang atau rusak berat diganti sesuai nilai barang.',
+    answerId: 'Tersedia toleransi selama satu hari operasional berikutnya, pukul 09.00–20.00 WIB. Setelah pukul 20.00 pada hari toleransi, denda keterlambatan adalah Rp10.000 per hari. Kerusakan ringan dikenakan biaya perbaikan; alat hilang atau rusak berat diganti sesuai nilai barang.',
     questionEn: 'What are the late return & damage rules?',
-    answerEn: 'There is a maximum 12-hour grace period for late returns. After the grace period, the late fee is Rp10,000 per day. Minor damage is charged at repair cost; lost or heavily damaged gear is charged at replacement value.',
+    answerEn: 'Late returns receive a grace period covering the next operating day, 09:00–20:00 WIB. After 20:00 on that grace day, the late fee is Rp10,000 per day. Minor damage is charged at repair cost; lost or heavily damaged gear is charged at replacement value.',
   },
   {
     questionId: 'Bisa ambil atau kembalikan di luar jam operasional?',

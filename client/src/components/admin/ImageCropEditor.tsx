@@ -102,15 +102,15 @@ export function ImageCropEditor({ file, onSave, onCancel }: ImageCropEditorProps
             onPointerMove={handlePointerMove}
             onPointerUp={stopDragging}
             onPointerCancel={stopDragging}
-            className="relative aspect-[4/3] overflow-hidden rounded-md bg-ink touch-none select-none cursor-grab active:cursor-grabbing"
+            className="relative aspect-[4/3] overflow-hidden rounded-md bg-white touch-none select-none cursor-grab active:cursor-grabbing"
           >
             {sourceUrl ? (
               <img
                 src={sourceUrl}
                 alt="Pratinjau potongan foto"
                 draggable={false}
-                className="absolute inset-0 w-full h-full object-cover pointer-events-none"
-                style={{ transform: `translate(${offset.x * 14}%, ${offset.y * 14}%) scale(${zoom})` }}
+                className="absolute max-w-none pointer-events-none"
+                style={getPreviewStyle(imageSize, zoom, offset)}
               />
             ) : (
               <div className="absolute inset-0 flex items-center justify-center text-xs text-white">Memuat foto...</div>
@@ -157,7 +157,7 @@ export function ImageCropEditor({ file, onSave, onCancel }: ImageCropEditorProps
           {error && <p className="text-xs text-red-700 bg-red-50 border border-red-200 rounded p-2.5">{error}</p>}
 
           <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-border-line">
-            <p className="text-[11px] text-ink-muted">Hasil akan dikirim sebagai JPG 4:3 lalu diproses ke WEBP katalog.</p>
+            <p className="text-[11px] text-ink-muted">Zoom 1× menampilkan foto utuh. Zoom lebih besar untuk crop; hasil tetap JPG 4:3 lalu diproses ke WEBP katalog.</p>
             <div className="flex items-center gap-2">
               <button
                 type="button"
@@ -195,27 +195,47 @@ async function createCroppedFile(
   image.src = sourceUrl
   await image.decode()
 
-  const baseWidth = Math.min(imageSize.width, imageSize.height * (4 / 3))
-  const baseHeight = baseWidth * (3 / 4)
-  const cropWidth = baseWidth / zoom
-  const cropHeight = baseHeight / zoom
-  const maxX = Math.max(0, imageSize.width - cropWidth)
-  const maxY = Math.max(0, imageSize.height - cropHeight)
-  const sourceX = clamp(imageSize.width / 2 + offset.x * (maxX / 2) - cropWidth / 2, 0, maxX)
-  const sourceY = clamp(imageSize.height / 2 + offset.y * (maxY / 2) - cropHeight / 2, 0, maxY)
-
   const canvas = document.createElement('canvas')
   canvas.width = OUTPUT_WIDTH
   canvas.height = OUTPUT_HEIGHT
   const context = canvas.getContext('2d')
   if (!context) throw new Error('Canvas tidak tersedia')
-  context.drawImage(image, sourceX, sourceY, cropWidth, cropHeight, 0, 0, OUTPUT_WIDTH, OUTPUT_HEIGHT)
+  const fitScale = Math.min(OUTPUT_WIDTH / imageSize.width, OUTPUT_HEIGHT / imageSize.height)
+  const drawWidth = imageSize.width * fitScale * zoom
+  const drawHeight = imageSize.height * fitScale * zoom
+  const maxMoveX = Math.max(0, drawWidth - OUTPUT_WIDTH)
+  const maxMoveY = Math.max(0, drawHeight - OUTPUT_HEIGHT)
+  const drawX = (OUTPUT_WIDTH - drawWidth) / 2 - offset.x * (maxMoveX / 2)
+  const drawY = (OUTPUT_HEIGHT - drawHeight) / 2 - offset.y * (maxMoveY / 2)
+
+  context.fillStyle = '#ffffff'
+  context.fillRect(0, 0, OUTPUT_WIDTH, OUTPUT_HEIGHT)
+  context.drawImage(image, drawX, drawY, drawWidth, drawHeight)
 
   const blob = await new Promise<Blob>((resolve, reject) => {
     canvas.toBlob((value) => (value ? resolve(value) : reject(new Error('Gagal membuat gambar'))), 'image/jpeg', 0.92)
   })
   const baseName = sourceFile.name.replace(/\.[^/.]+$/, '') || 'foto-katalog'
   return new File([blob], `${baseName}-crop.jpg`, { type: 'image/jpeg', lastModified: Date.now() })
+}
+
+function getPreviewStyle(imageSize: ImageSize | null, zoom: number, offset: { x: number; y: number }) {
+  if (!imageSize) return undefined
+  const frameAspect = 4 / 3
+  const imageAspect = imageSize.width / imageSize.height
+  const baseWidth = imageAspect >= frameAspect ? 100 : imageAspect / frameAspect * 100
+  const baseHeight = imageAspect >= frameAspect ? frameAspect / imageAspect * 100 : 100
+  const width = baseWidth * zoom
+  const height = baseHeight * zoom
+  const shiftX = offset.x * Math.max(0, (width - 100) / 2)
+  const shiftY = offset.y * Math.max(0, (height - 100) / 2)
+  return {
+    width: `${width}%`,
+    height: `${height}%`,
+    left: `calc(50% - ${shiftX}%)`,
+    top: `calc(50% - ${shiftY}%)`,
+    transform: 'translate(-50%, -50%)',
+  }
 }
 
 function clamp(value: number, min: number, max: number) {

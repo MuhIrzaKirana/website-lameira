@@ -13,7 +13,7 @@ const { media } = storeConfig
 const gearDir = path.join(media.uploadRootDir, media.gearSubDir)
 
 /**
- * Media pipeline (PRD §5.1): validate → center-crop 800×600 (4:3) → WebP q82 → store → record in product_images.
+ * Media pipeline (PRD §5.1): validate → fit inside 800×600 (4:3) without losing the source photo → WebP q82 → store → record in product_images.
  */
 export const mediaApi = new class MediaApi {
   async ensureStorage() {
@@ -52,7 +52,7 @@ export const mediaApi = new class MediaApi {
         const storageKey = `${productId}-${randomUUID()}.webp`
         const imageBuffer = await sharp(file.buffer, { failOn: 'error' })
           .rotate()
-          .resize(media.outputWidth, media.outputHeight, { fit: 'cover', position: 'centre' })
+          .resize(media.outputWidth, media.outputHeight, { fit: 'contain', background: '#ffffff' })
           .webp({ quality: media.webpQuality })
           .toBuffer()
 

@@ -51,8 +51,8 @@ export function Footer({ categories, settings }: FooterProps) {
 
           <p className="text-xs text-white/70 leading-relaxed pt-1">
             {locale === 'id'
-              ? 'Catatan pengembalian: tersedia toleransi keterlambatan maksimal 12 jam. Setelah toleransi, dikenakan Rp10.000 per hari. Kerusakan ringan dikenakan biaya perbaikan; hilang atau rusak berat mengganti sesuai nilai barang.'
-              : 'Return policy: late returns have a maximum 12-hour grace period. After the grace period, the fee is Rp10,000 per day. Minor damage is charged at repair cost; lost or heavily damaged gear is charged at replacement value.'}
+              ? 'Catatan pengembalian: tersedia toleransi selama satu hari operasional berikutnya, pukul 09.00–20.00 WIB. Setelah pukul 20.00 pada hari toleransi, dikenakan Rp10.000 per hari. Kerusakan ringan dikenakan biaya perbaikan; hilang atau rusak berat mengganti sesuai nilai barang.'
+              : 'Return policy: late returns receive a grace period covering the next operating day, 09:00–20:00 WIB. After 20:00 on that grace day, the fee is Rp10,000 per day. Minor damage is charged at repair cost; lost or heavily damaged gear is charged at replacement value.'}
           </p>
         </div>
 

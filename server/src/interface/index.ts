@@ -130,9 +130,11 @@ export interface Rental {
   customerWhatsapp: string
   pickupAt: string
   returnAt: string
+  actualPickupAt: string | null
   actualReturnAt: string | null
   durationDays: number
   totalAmount: number
+  agreedAmount: number
   penaltyFee: number
   paymentMethod: PaymentMethod | null
   guaranteeType: GuaranteeType | null
@@ -149,7 +151,9 @@ export interface RentalStatusUpdate {
   status?: RentalStatus
   guaranteeType?: GuaranteeType | null
   guaranteeNumber?: string | null
+  actualPickupAt?: string | null
   actualReturnAt?: string | null
+  agreedAmount?: number
   penaltyFee?: number
   paymentMethod?: PaymentMethod | null
   adminNotes?: string | null

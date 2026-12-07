@@ -67,7 +67,7 @@ function AppShell() {
       <Navbar settings={settings} />
       <main className="flex-1">
         <Routes>
-          <Route path="/" element={<HomePage categories={categories} mountains={mountains} />} />
+          <Route path="/" element={<HomePage categories={categories} mountains={mountains} settings={settings} />} />
           <Route path="/katalog" element={<CatalogPage categories={categories} />} />
           <Route path="/cuaca" element={<WeatherPage mountains={mountains} />} />
           <Route path="/rencana" element={<TripPlannerPage mountains={mountains} categories={categories} />} />

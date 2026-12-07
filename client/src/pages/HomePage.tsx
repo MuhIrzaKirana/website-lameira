@@ -9,13 +9,14 @@ import { ScrollReveal } from '../components/ScrollReveal'
 import { WeatherScannerPanel } from '../components/WeatherScannerPanel'
 import { contentApi } from '../content/contentApi'
 import { videoGuides } from '../content/fieldContent'
+import { storeConfig } from '../config/storeConfig'
 import { gearApi } from '../gear/gearApi'
 import { useI18n } from '../i18n/i18n'
 import { applyGearImageFallback } from '../lib/format'
 import { useCart } from '../rental/cartStore'
-import type { Category, Faq, GearSummary, Mountain } from '../interface'
+import type { Category, Faq, GearSummary, Mountain, StoreSettings } from '../interface'
 
-export function HomePage({ categories, mountains }: HomePageProps) {
+export function HomePage({ categories, mountains, settings }: HomePageProps) {
   const { locale, t } = useI18n()
   const { pickupAt, returnAt, openCart, syncStockFromCatalog } = useCart()
   const [selectedCategory, setSelectedCategory] = useState<string>('')
@@ -56,7 +57,7 @@ export function HomePage({ categories, mountains }: HomePageProps) {
         <ScrollReveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-7 space-y-5">
             <span className="inline-block px-2.5 py-1 rounded bg-pine-soft border border-pine/20 font-mono text-xs font-bold text-pine">
-              {t.heroBadge}
+              {storeConfig.storeName.toUpperCase()} • {settings.cityLabel}
             </span>
             <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-ink tracking-tight leading-[1.05] max-w-3xl">
               {t.heroTitle}
@@ -269,4 +270,5 @@ export function HomePage({ categories, mountains }: HomePageProps) {
 interface HomePageProps {
   categories: Category[]
   mountains: Mountain[]
+  settings: StoreSettings
 }

@@ -20,8 +20,9 @@ export function Footer({ categories, settings }: FooterProps) {
             <div>
               <p className="font-extrabold text-base">{storeConfig.storeName}</p>
               <p className="text-xs text-white/75">
-                {locale === 'id' ? storeConfig.taglineId : storeConfig.taglineEn}
+                {locale === 'id' ? 'Sewa Alat Gunung & Perencanaan Ekspedisi' : 'Outdoor Gear Rental & Expedition Platform'}
               </p>
+              <p className="font-mono text-[11px] text-white/60">{settings.cityLabel}</p>
             </div>
           </div>
 

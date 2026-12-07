@@ -14,13 +14,20 @@ const NOMINATIM_HEADERS = {
 }
 
 export const DEFAULT_SETTINGS = {
-  cityLabel: 'YOGYAKARTA BASECAMP',
-  address: 'Jl. Kusbini No.60, Klitren, Gondokusuman, Kota Yogyakarta, DIY 55222',
+  cityLabel: 'PEKALONGAN BASECAMP',
+  address: 'Kota Pekalongan, Jawa Tengah',
   operatingHoursId: 'Setiap Hari • 09.00 – 20.00 WIB',
   operatingHoursEn: 'Daily • 09:00 – 20:00 WIB',
+  latitude: -6.8898,
+  longitude: 109.6746,
+  googleMapsUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(storeConfig.storeName + ' Kota Pekalongan Jawa Tengah')}`,
+}
+
+const LEGACY_DEFAULT_SETTINGS = {
+  cityLabel: 'YOGYAKARTA BASECAMP',
+  address: 'Jl. Kusbini No.60, Klitren, Gondokusuman, Kota Yogyakarta, DIY 55222',
   latitude: -7.7868,
   longitude: 110.3812,
-  googleMapsUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(storeConfig.storeName + ' Jl. Kusbini No.60 Yogyakarta')}`,
 }
 
 export const settingsApi = new class SettingsApi {
@@ -37,6 +44,21 @@ export const settingsApi = new class SettingsApi {
         DEFAULT_SETTINGS.latitude,
         DEFAULT_SETTINGS.longitude,
         DEFAULT_SETTINGS.googleMapsUrl,
+      ],
+    )
+    await database.query(
+      `UPDATE store_settings SET city_label = $1, address = $2, latitude = $3, longitude = $4, google_maps_url = $5, updated_at = NOW()
+       WHERE id = 1 AND city_label = $6 AND address = $7 AND latitude = $8 AND longitude = $9`,
+      [
+        DEFAULT_SETTINGS.cityLabel,
+        DEFAULT_SETTINGS.address,
+        DEFAULT_SETTINGS.latitude,
+        DEFAULT_SETTINGS.longitude,
+        DEFAULT_SETTINGS.googleMapsUrl,
+        LEGACY_DEFAULT_SETTINGS.cityLabel,
+        LEGACY_DEFAULT_SETTINGS.address,
+        LEGACY_DEFAULT_SETTINGS.latitude,
+        LEGACY_DEFAULT_SETTINGS.longitude,
       ],
     )
   }

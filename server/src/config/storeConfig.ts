@@ -9,7 +9,7 @@ export const storeConfig = {
   tagline: 'Outdoor Gear Rental & Expedition Platform',
   whatsappNumber: '6285802835372',
   whatsappDisplay: '+62 858-0283-5372',
-  address: 'Jl. Kusbini No.60, Klitren, Kota Yogyakarta, DIY',
+  address: 'Kota Pekalongan, Jawa Tengah',
   operatingHours: '09.00 – 20.00 WIB',
   timezone: 'Asia/Jakarta',
   bookingCodePrefix: 'LMR',

@@ -12,7 +12,7 @@ const dictionary = {
     navAdmin: 'Admin Basecamp',
     navLogin: 'Masuk',
     navAccount: 'Akun',
-    heroBadge: 'LAMEIRA ADVENTURE • BASECAMP YOGYAKARTA',
+    heroBadge: 'LAMEIRA ADVENTURE • BASECAMP PEKALONGAN',
     heroTitle: 'Sewa Alat Gunung Siap Pakai bersama Lameira Adventure.',
     heroSubtitle:
       'Pilih perlengkapan sewa harian & item beli habis pakai dalam satu keranjang, cek cuaca ketinggian gunung (m ASL), lalu konfirmasi cepat via WhatsApp.',
@@ -71,7 +71,7 @@ const dictionary = {
     navAdmin: 'Admin Basecamp',
     navLogin: 'Sign In',
     navAccount: 'Account',
-    heroBadge: 'LAMEIRA ADVENTURE • YOGYAKARTA BASECAMP',
+    heroBadge: 'LAMEIRA ADVENTURE • PEKALONGAN BASECAMP',
     heroTitle: 'Field-Ready Mountain Gear Rental with Lameira Adventure.',
     heroSubtitle:
       'Combine daily rental gear and single-purchase consumables in one cart, scan summit weather by altitude (m ASL), and confirm instantly on WhatsApp.',

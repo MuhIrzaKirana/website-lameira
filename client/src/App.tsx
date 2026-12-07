@@ -5,7 +5,7 @@ import { CartDrawer } from './components/CartDrawer'
 import { FloatingWhatsapp } from './components/FloatingWhatsapp'
 import { Footer } from './components/Footer'
 import { Navbar } from './components/Navbar'
-import { FALLBACK_STORE_SETTINGS, settingsApi } from './config/settingsApi'
+import { settingsApi } from './config/settingsApi'
 import { gearApi } from './gear/gearApi'
 import { I18nProvider } from './i18n/i18n'
 import { BlogPage } from './pages/BlogPage'
@@ -40,7 +40,7 @@ function ScrollToTop() {
 function AppShell() {
   const [categories, setCategories] = useState<Category[]>([])
   const [mountains, setMountains] = useState<Mountain[]>([])
-  const [settings, setSettings] = useState<StoreSettings>(FALLBACK_STORE_SETTINGS)
+  const [settings, setSettings] = useState<StoreSettings>(() => settingsApi.getCached())
 
   const refreshCategories = useCallback(() => {
     gearApi
